@@ -17,7 +17,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The package keeps the AGP and Kotlin versions of Flutter's plugin
+  # The package keeps the AGP version of Flutter's plugin
   # template; apps build it with their own versions.
   - package-ecosystem: gradle
     directory: /packages/live_update_notification/android
@@ -31,7 +31,6 @@ updates:
         patterns: ["*"]
     ignore:
       - dependency-name: "com.android.tools.build:gradle"
-      - dependency-name: "org.jetbrains.kotlin:kotlin-gradle-plugin"
 
   # The example keeps the same AGP; Gradle and its other plugins stay current.
   - package-ecosystem: gradle

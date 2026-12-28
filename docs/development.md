@@ -40,7 +40,7 @@ fvm flutter pub get
 | `lib/src/ios/bindings.g.dart`, `lib/src/android/bindings.g.dart` | Generated bindings; do not edit. |
 | `lib/src/cli/`, `bin/create.dart` | `dart run live_update_notification:create`, which generates the iOS widget extension and the Android notification layouts. |
 | `ios/live_update_notification/Sources/` | The Swift code (Swift Package Manager and CocoaPods). |
-| `android/src/main/` | The Kotlin plugin class and the Java bridge. |
+| `android/src/main/` | The plugin class and the bridge, both in Java. |
 | `lib/testing.dart`, `lib/src/testing/` | `FakeLiveUpdates`, the public test fake. It extends the platform interface: implement new platform methods there too. |
 | `lib/preview.dart`, `lib/src/preview/` | `LiveUpdatePreview`, Flutter-drawn approximations of the built-in iOS layouts and the Android notification. When the Swift views (`LiveUpdatesViews.swift`, `LiveUpdatesAttributes.swift`) or the Android notification builder change what is shown, update them too. |
 | `doc/` | Upgrading notes, the testing guide and screenshots. |
@@ -120,9 +120,10 @@ cd packages/live_update_notification/example && fvm flutter test integration_tes
 - **Android.**
   - `compileSdk` and `minSdk` are Flutter's defaults. Packages do not set
     `targetSdk`; the app does.
-  - The Android Gradle Plugin of the packages, the examples and CI, and the
-    Kotlin Gradle plugin of the packages that use Kotlin, are the plugin
-    template's values. Dependabot does not update them.
+  - The Android Gradle Plugin of the example is the app template's value. The
+    package's own `android/build.gradle.kts` names the version of the lowest
+    supported Flutter; apps build the package with their own version.
+    Dependabot updates neither.
   - The examples use the latest Gradle and the latest versions of their
     other plugins.
   - Every `gradle-wrapper.properties` sets `distributionSha256Sum` to the
@@ -144,8 +145,7 @@ cd packages/live_update_notification/example && fvm flutter test integration_tes
     both, with the current Xcode (`macos-latest`) and with the next Xcode
     (a runner chosen by name).
 - **Dependabot.** Packages and examples have separate Gradle entries. The
-  package entry ignores the Android Gradle Plugin and the Kotlin Gradle
-  plugin; the example entry ignores the Android Gradle Plugin. Every entry
+  package entry and the example entry ignore the Android Gradle Plugin. Every entry
   runs weekly on Thursday and waits 7 days after a release (`cooldown`), so
   that a malicious release is likely to be found and removed first;
   security updates do not wait. The
@@ -191,8 +191,7 @@ cd packages/live_update_notification/example && fvm flutter test integration_tes
 | Dart (lowest supported) | 3.11.0 |
 | Android compileSdk | 36 |
 | Android minSdk | 24 |
-| Android Gradle Plugin | 9.3.1 |
-| Kotlin (packages that use Kotlin) | 2.4.20 |
+| Android Gradle Plugin (package / example) | 8.11.1 / 9.3.1 |
 | Java (compilation and CI) | 17 |
 | JDK of CI jobs that run Robolectric on new Android | 21 |
 | iOS minimum | 15.0 |
@@ -207,6 +206,9 @@ cd packages/live_update_notification/example && fvm flutter test integration_tes
   iOS 16.2, the first version with the Live Activities APIs it uses. The
   plugin itself supports iOS 15.0 and reports Live Activities as
   unsupported below 16.2.
+- FFIgen stays on version 21 (`ffigen: ^21.0.0`) and `objective_c` is allowed
+  from 9.4.1. The bindings of later FFIgen versions need `objective_c` 9.6,
+  which cannot be installed with the lowest supported Flutter.
 - The Android unit tests run on JDK 21, which Robolectric needs for the
   Android 16 and later sandboxes.
 <!-- /repo-specific -->
