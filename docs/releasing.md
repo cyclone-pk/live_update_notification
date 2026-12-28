@@ -46,10 +46,10 @@ Every release of the packages in this repository follows these steps.
    the changelogs, open a PR and wait for all CI jobs to pass. Fixes go
    into pull requests of their own, before this one.
    <!-- repo-specific: release-pr -->
-   Check that the constraint of `live_updates_fcm` on `live_updates`
+   Check that the constraint of `live_update_notification_fcm` on `live_update_notification`
    (`^0.x.0`) includes the new version: tests in the workspace do not show
    it. Check that each changelog has the version as its heading, that the
-   fcm changelog says which live_updates version it needs, and that
+   fcm changelog says which live_update_notification version it needs, and that
    `doc/upgrading.md` has a section for the version with every change that
    needs a change in apps.
    A release PR changes `pubspec.yaml`, so every CI job runs in full. The CI
@@ -85,7 +85,7 @@ Every release of the packages in this repository follows these steps.
    reviewed commit (`git diff <reviewed commit> main` shows nothing):
    `dart pub publish --dry-run` (0 warnings), then `dart pub publish`.
    <!-- repo-specific: publish-order -->
-   Publish `live_updates` first and `live_updates_fcm` after the new core
+   Publish `live_update_notification` first and `live_update_notification_fcm` after the new core
    version is visible on pub.dev.
    <!-- /repo-specific -->
 8. **Tag** each published package: `<package>-vX.Y.Z`.

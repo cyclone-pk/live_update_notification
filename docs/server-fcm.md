@@ -7,7 +7,7 @@ same JSON on both platforms; only the envelope around it differs.
 ## What the app sends to the server
 
 Register the tokens from `LiveUpdatesFcm.tokens()` (see the
-[`live_updates_fcm` README](../packages/live_updates_fcm/README.md)):
+[`live_update_notification_fcm` README](../packages/live_update_notification_fcm/README.md)):
 
 | Token type | Store as | Used for |
 | --- | --- | --- |
@@ -39,9 +39,9 @@ On the server:
 
 Build the content once. Keys are those of `LiveUpdateContent` (every key,
 its type and default are in
-[Push payload format](../packages/live_updates/doc/push-format.md)): `title`, `body`, `caption`, `progress`, `route`,
+[Push payload format](../packages/live_update_notification/doc/push-format.md)): `title`, `body`, `caption`, `progress`, `route`,
 `imageShape` (`"circle"` cuts the image to a circle, and on iOS picture
-icons too; see [Images](../packages/live_updates/doc/usage.md#images)), `timerEnd` /
+icons too; see [Images](../packages/live_update_notification/doc/usage.md#images)), `timerEnd` /
 `timerStart` (seconds since 1970; both for a countdown whose progress bar
 covers that time), `timerPaused` (the seconds a paused timer shows),
 `metrics`, `steps`, `journey`, `actions`,
@@ -54,7 +54,7 @@ sensitive content: `{"title": ..., "body": ..., "keepProgress": true,
 parts of the notification text, `" · "` by default),
 `"androidLockScreenVisibility": "secret"` or `androidLayout` / `androidExpandedLayout` (a custom layout of
 the app, which shows `extra` values, metrics, steps and the journey; see
-[Customizing the Android notification](../packages/live_updates/doc/custom-layouts.md#customizing-the-android-notification)), and the iOS options `layout` /
+[Customizing the Android notification](../packages/live_update_notification/doc/custom-layouts.md#customizing-the-android-notification)), and the iOS options `layout` /
 `compactLeading` / `compactTrailing` / `minimal` / `expandedLeading` /
 `expandedTrailing` /
 `lockScreenTrailing` / `secondaryRow` / `showThumbnail` / `bodyMaxLines` /
@@ -83,7 +83,7 @@ asset catalog image of the widget on iOS), `asset` (a Flutter asset; on iOS
 only one the app stored with `LiveUpdates.preloadIcons`) or `symbol` (an SF
 Symbols name, iOS only). An object with several of these keys uses the
 first of `native`, `asset`, `symbol`. An icon that cannot be shown falls back
-to the platform default (see [Icons](../packages/live_updates/doc/usage.md#icons)).
+to the platform default (see [Icons](../packages/live_update_notification/doc/usage.md#icons)).
 
 | Key | Dart | Platform |
 | --- | --- | --- |
@@ -134,17 +134,17 @@ JSON encoded once more.
     "fid": "<fcmInstallationId>",
     "android": {"priority": "high"},
     "data": {
-      "live_updates_event": "update",
-      "live_updates_id": "order-1234",
-      "live_updates_timestamp": "1893455400",
-      "live_updates_content": "{\"title\":\"Order #1234\",\"body\":\"On the way\",\"progress\":0.6,\"timerEnd\":1893456000}"
+      "live_update_notification_event": "update",
+      "live_update_notification_id": "order-1234",
+      "live_update_notification_timestamp": "1893455400",
+      "live_update_notification_content": "{\"title\":\"Order #1234\",\"body\":\"On the way\",\"progress\":0.6,\"timerEnd\":1893456000}"
     }
   }
 }
 ```
 
-- `live_updates_event`: `start`, `update` or `end`. `live_updates_id` is the key.
-- `end` may carry final content and `live_updates_dismiss_after` (seconds,
+- `live_update_notification_event`: `start`, `update` or `end`. `live_update_notification_id` is the key.
+- `end` may carry final content and `live_update_notification_dismiss_after` (seconds,
   as a string like every FCM data value). The final content, or without it
   the content shown last, stays as a regular notification for that long: at
   most and by default 4 hours, like on iOS; `"0"` removes it at once. Final
@@ -153,7 +153,7 @@ JSON encoded once more.
   notification as it is.
 - An `update` for an update that is not shown (ended, or dismissed by the
   user) is ignored; send `start` to show it again.
-- `live_updates_timestamp` is the current time in seconds (not
+- `live_update_notification_timestamp` is the current time in seconds (not
   milliseconds), as `timestamp` on iOS. Messages can arrive late or out of
   order: the plugin drops one sent before the message it applied last for
   that id, and, once the app or the user changed the update since, one
@@ -209,10 +209,10 @@ activity token for that key (or the push-to-start token to start one).
 
 | | Android | iOS |
 | --- | --- | --- |
-| Address | `fid` + `live_updates_id` (key) | activity token for the key (push-to-start token for `start`) |
-| Content | `data.live_updates_content` (string) | `apns.payload.aps.content-state` (object) |
-| Event | `data.live_updates_event` + `data.live_updates_timestamp` | `aps.event` + `aps.timestamp` |
-| Final display time | `live_updates_dismiss_after` (seconds from now) | `aps.dismissal-date` (time) |
+| Address | `fid` + `live_update_notification_id` (key) | activity token for the key (push-to-start token for `start`) |
+| Content | `data.live_update_notification_content` (string) | `apns.payload.aps.content-state` (object) |
+| Event | `data.live_update_notification_event` + `data.live_update_notification_timestamp` | `aps.event` + `aps.timestamp` |
+| Final display time | `live_update_notification_dismiss_after` (seconds from now) | `aps.dismissal-date` (time) |
 | Alert with an update | `"alert": {"title", "body"}` in the content (`{}` is enough) | `aps.alert` |
 | Many devices at once | FCM topics | broadcast channels (iOS 18, APNs only) |
 

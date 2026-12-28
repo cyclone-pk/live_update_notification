@@ -1,0 +1,27 @@
+name: Generate the iOS bindings
+on:
+  push:
+    branches: [one-command-setup]
+    paths: [.github/workflows/bindings.yaml]
+permissions:
+  contents: read
+jobs:
+  ffigen:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+        with:
+          flutter-version-file: .fvmrc
+      - run: flutter pub get && dart run tool/ffigen.dart && dart format lib/src/ios/bindings.g.dart
+        working-directory: packages/live_update_notification
+      - run: git diff > bindings.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings
+          path: |
+            packages/live_update_notification/lib/src/ios/bindings.g.dart
+            packages/live_update_notification/ios/live_update_notification/Sources/live_update_notification_objc/bindings.g.m

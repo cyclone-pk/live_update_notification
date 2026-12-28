@@ -1,13 +1,13 @@
-name: live_updates_workspace
+name: live_update_notification_workspace
 publish_to: none
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.11.0
 
 workspace:
-  - packages/live_updates
-  - packages/live_updates/example
-  - packages/live_updates_fcm
+  - packages/live_update_notification
+  - packages/live_update_notification/example
+  - packages/live_update_notification_fcm
 
 dev_dependencies:
   lints: ^6.0.0

@@ -1,4 +1,4 @@
-# The lowest xcodeproj that `dart run live_updates:create ios` installs
+# The lowest xcodeproj that `dart run live_update_notification:create ios` installs
 # (`~> 1.27`), for the analyze-test-lowest job. Dependabot updates the
 # other gems only.
 source "https://rubygems.org"

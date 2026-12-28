@@ -45,9 +45,9 @@ jobs:
           tool/ruby/check_checksums.sh "$BUNDLE_GEMFILE.lock"
           bundle install
       - run: bundle exec flutter test
-        working-directory: packages/live_updates
+        working-directory: packages/live_update_notification
       - run: flutter test
-        working-directory: packages/live_updates_fcm
+        working-directory: packages/live_update_notification_fcm
 
   build-android-beta:
     runs-on: ubuntu-latest
@@ -65,7 +65,7 @@ jobs:
           channel: beta
       - run: flutter --version
       - run: flutter build apk --debug
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
 
   build-ios-beta:
     runs-on: macos-latest
@@ -86,7 +86,7 @@ jobs:
       - run: xcodebuild -version
       - run: flutter build ios --simulator --debug
         if: matrix.dependency-manager == 'swiftpm'
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
       # A new app with Swift Package Manager turned off, so the plugins
       # are built with CocoaPods as such an app builds them.
       - name: Build a new app with CocoaPods

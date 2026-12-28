@@ -3,12 +3,12 @@
 ## Supported versions
 
 Security fixes are released for the latest published version of
-`live_updates` and `live_updates_fcm`.
+`live_update_notification` and `live_update_notification_fcm`.
 
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through
-[GitHub private vulnerability reporting](https://github.com/metal-president/live_updates/security/advisories/new)
+[GitHub private vulnerability reporting](https://github.com/cyclone-pk/live_update_notification/security/advisories/new)
 instead of opening a public issue. Include the affected package and version,
 the platform (iOS or Android), and steps to reproduce.
 

@@ -59,7 +59,7 @@ jobs:
                 # The gems of the Dart tests: no platform build uses them.
                 tests=true
               elif [[ $f =~ ^packages/[^/]+/(example/)?android/ \
-                || $f == packages/live_updates/example/tool/integration_test_android.sh ]]; then
+                || $f == packages/live_update_notification/example/tool/integration_test_android.sh ]]; then
                 android=true
               elif [[ $f =~ ^packages/[^/]+/(example/)?ios/ ]]; then
                 ios=true

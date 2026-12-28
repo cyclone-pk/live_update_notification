@@ -1,0 +1,51 @@
+name: live_update_notification
+description: >-
+  iOS Live Activities and Android Live Update notifications with one Dart
+  API. Built on FFIgen and JNIgen, no platform channels.
+version: 0.9.0
+homepage: https://github.com/cyclone-pk/live_update_notification
+repository: https://github.com/cyclone-pk/live_update_notification/tree/main/packages/live_update_notification
+issue_tracker: https://github.com/cyclone-pk/live_update_notification/issues
+topics: [live-activities, notifications, ios, android, dynamic-island]
+screenshots:
+  - description: iOS Live Activity on the Lock Screen with buttons, a timer and progress.
+    path: doc/screenshots/ios_lock_screen.png
+  - description: iOS Live Activity in the Dynamic Island (compact).
+    path: doc/screenshots/ios_dynamic_island.png
+  - description: Android 16 Live Update with progress stages and buttons.
+    path: doc/screenshots/android_16.png
+  - description: Android 17 Live Update with a countdown and a distance metric.
+    path: doc/screenshots/android_17.png
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  crypto: ^3.0.6
+  ffi: ^2.1.3
+  flutter:
+    sdk: flutter
+  jni: ^1.2.1
+  meta: ^1.16.0
+  objective_c: ^9.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  ffigen: ^21.0.0
+  jnigen: ^1.1.1
+
+executables:
+  create:
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.zakriakhan.live_update_notification
+        pluginClass: LiveUpdatesPlugin
+      ios:
+        pluginClass: LiveUpdatesPlugin

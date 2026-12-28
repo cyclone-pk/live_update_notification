@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Flutter 3.50 or later. The repository pins the version in `.fvmrc`; with
+- Flutter 3.41 or later. The repository pins the version in `.fvmrc`; with
   [FVM](https://fvm.app) run `fvm install` once and prefix commands with
   `fvm` (`fvm flutter ...`, `fvm dart ...`).
 - Xcode for iOS builds, Android Studio (or the Android SDK) and Java 17 for
@@ -19,9 +19,9 @@
 
 | Path | Contents |
 | --- | --- |
-| `packages/live_updates` | The plugin: iOS Live Activities and Android Live Update notifications with one Dart API. |
-| `packages/live_updates/example` | Example app; CI builds it for Android and iOS and runs its integration tests. |
-| `packages/live_updates_fcm` | Optional Firebase Cloud Messaging glue for remote updates. |
+| `packages/live_update_notification` | The plugin: iOS Live Activities and Android Live Update notifications with one Dart API. |
+| `packages/live_update_notification/example` | Example app; CI builds it for Android and iOS and runs its integration tests. |
+| `packages/live_update_notification_fcm` | Optional Firebase Cloud Messaging glue for remote updates. |
 | `tool` | Repository scripts. |
 | `docs` | Development and release notes, the FCM server guide and remote testing notes. |
 
@@ -32,14 +32,14 @@ one `flutter pub get` at the root resolves every package.
 fvm flutter pub get
 ```
 
-## Inside `live_updates`
+## Inside `live_update_notification`
 
 | Path | Contents |
 | --- | --- |
 | `lib/src/platform/` | The platform interface and its iOS and Android implementations. |
 | `lib/src/ios/bindings.g.dart`, `lib/src/android/bindings.g.dart` | Generated bindings; do not edit. |
-| `lib/src/cli/`, `bin/create.dart` | `dart run live_updates:create`, which generates the iOS widget extension and the Android notification layouts. |
-| `ios/live_updates/Sources/` | The Swift code (Swift Package Manager and CocoaPods). |
+| `lib/src/cli/`, `bin/create.dart` | `dart run live_update_notification:create`, which generates the iOS widget extension and the Android notification layouts. |
+| `ios/live_update_notification/Sources/` | The Swift code (Swift Package Manager and CocoaPods). |
 | `android/src/main/` | The Kotlin plugin class and the Java bridge. |
 | `lib/testing.dart`, `lib/src/testing/` | `FakeLiveUpdates`, the public test fake. It extends the platform interface: implement new platform methods there too. |
 | `lib/preview.dart`, `lib/src/preview/` | `LiveUpdatePreview`, Flutter-drawn approximations of the built-in iOS layouts and the Android notification. When the Swift views (`LiveUpdatesViews.swift`, `LiveUpdatesAttributes.swift`) or the Android notification builder change what is shown, update them too. |
@@ -52,7 +52,7 @@ Xcode and the Android SDK; the Android bindings need a previous build of
 the example):
 
 ```bash
-cd packages/live_updates
+cd packages/live_update_notification
 fvm dart run tool/ffigen.dart
 cd example && fvm flutter build apk --debug && cd ..
 fvm dart run tool/jnigen.dart
@@ -78,22 +78,22 @@ Tests:
 
 ```bash
 # Dart tests (the tests of the iOS create script need the xcodeproj gem)
-(cd packages/live_updates && fvm flutter test)
+(cd packages/live_update_notification && fvm flutter test)
 # The same tests with the gem versions CI uses (gems go to build/gems)
 (export BUNDLE_GEMFILE="$PWD/tool/ruby/Gemfile" BUNDLE_PATH="$PWD/build/gems" &&
   BUNDLE_FROZEN=true bundle install &&
-  cd packages/live_updates && bundle exec fvm flutter test)
-(cd packages/live_updates_fcm && fvm flutter test)
+  cd packages/live_update_notification && bundle exec fvm flutter test)
+(cd packages/live_update_notification_fcm && fvm flutter test)
 # JVM tests (Robolectric) and Android lint
-(cd packages/live_updates/example && fvm flutter build apk --config-only &&
-  cd android && ./gradlew :live_updates:testDebugUnitTest :live_updates:lintDebug)
+(cd packages/live_update_notification/example && fvm flutter build apk --config-only &&
+  cd android && ./gradlew :live_update_notification:testDebugUnitTest :live_update_notification:lintDebug)
 ```
 
 The Swift tests (`RunnerTests`) run from the example's Xcode workspace on an
 iOS simulator, and the integration tests run on a simulator or emulator:
 
 ```bash
-cd packages/live_updates/example && fvm flutter test integration_test -d <device>
+cd packages/live_update_notification/example && fvm flutter test integration_test -d <device>
 ```
 <!-- /repo-specific -->
 
@@ -180,15 +180,15 @@ cd packages/live_updates/example && fvm flutter test integration_test -d <device
     every change to a pubspec.
 - **Where versions are written.** The policy and the values live in this
   document. The README states only the requirements users need: the lowest
-  supported Flutter (for example "Flutter 3.50 or later") and the minimum
+  supported Flutter (for example "Flutter 3.41 or later") and the minimum
   OS versions.
 
 ### Current values
 
 | Item | Value |
 | --- | --- |
-| Flutter (lowest supported) | 3.50.0 |
-| Dart (lowest supported) | 3.14.0 |
+| Flutter (lowest supported) | 3.41.0 |
+| Dart (lowest supported) | 3.11.0 |
 | Android compileSdk | 36 |
 | Android minSdk | 24 |
 | Android Gradle Plugin | 9.3.1 |
@@ -203,7 +203,7 @@ cd packages/live_updates/example && fvm flutter test integration_test -d <device
 ### Exceptions in this repository
 
 - The Live Activities widget extension (the example's `LiveUpdatesWidget`,
-  and the one `dart run live_updates:create ios` adds to an app) needs
+  and the one `dart run live_update_notification:create ios` adds to an app) needs
   iOS 16.2, the first version with the Live Activities APIs it uses. The
   plugin itself supports iOS 15.0 and reports Live Activities as
   unsupported below 16.2.
@@ -226,9 +226,9 @@ report a weakness that is not fixed yet as `SECURITY.md` says, not here.
 <!-- repo-specific: security-promises -->
 What the packages protect is the content of a live update (such as an order,
 a code or an address), its key, push tokens and the URLs of images. Java
-tests are in `packages/live_updates/android/src/test`, Swift tests in
-`packages/live_updates/example/ios/RunnerTests`, Dart tests in
-`packages/live_updates/test`.
+tests are in `packages/live_update_notification/android/src/test`, Swift tests in
+`packages/live_update_notification/example/ios/RunnerTests`, Dart tests in
+`packages/live_update_notification/test`.
 
 **When the system hides private content on a locked device, it shows the
 public content that the app gives instead of the full content.**
@@ -250,7 +250,7 @@ public content that the app gives instead of the full content.**
 **A tap or press that another app makes up, without the token or the id of a
 live update that is shown, is ignored.** On iOS, a tap with only the route of
 a live update that is shown is still taken while the widget may send one
-(see `packages/live_updates/doc/ios-setup.md`).
+(see `packages/live_update_notification/doc/ios-setup.md`).
 
 | Place and situation | Held by |
 | --- | --- |
@@ -259,7 +259,7 @@ a live update that is shown is still taken while the widget may send one
 | Android: activities and receivers in the manifest | `android:exported="false"` on each one |
 | iOS: a URL of the plugin's scheme | `RunnerTests.swift`: `aPressForAnUnknownActivityIsDropped`, `aTapNoActivityMatchesIsNotDelivered`, `everyURLOfThePluginSchemeIsHandled`, `onlyWhileAWidgetMaySendNoId` |
 
-**In release builds, `live_updates` logs the type of an error it catches and
+**In release builds, `live_update_notification` logs the type of an error it catches and
 not its text. Errors about images leave out the query of a URL.**
 
 | Place and situation | Held by |
@@ -268,12 +268,12 @@ not its text. Errors about images leave out the query of a URL.**
 | Android: names of icons that fail the check are not logged | `LiveUpdatesLogTest.java`: `anIconNameThatFailsTheCheckIsNotLogged` |
 | Android: the error for a malformed remote payload does not quote it | `LiveUpdatesBridgeTest.java`: `malformedRemoteContentIsNotQuotedInTheError` |
 | Image downloads that fail or are redirected | `image_download_test.dart`: "leaves the query of a URL out of errors" and "a rejected redirect names the URL of the app and the reason, not the target" |
-| `toString` of push tokens, and of the handle of a schedule | `packages/live_updates_fcm/test/tokens_test.dart`: "toString does not reveal the token"; `schedule_test.dart`: "handles compare by key and time and keep the key out of logs" |
+| `toString` of push tokens, and of the handle of a schedule | `packages/live_update_notification_fcm/test/tokens_test.dart`: "toString does not reveal the token"; `schedule_test.dart`: "handles compare by key and time and keep the key out of logs" |
 
 **The files with stored content are in places that are left out of
 backups.** On Android, the preferences are part of backups: they hold ids and
 keys, and content whose file cannot be written until it can be (see "Backups"
-in `packages/live_updates/doc/android-setup.md`).
+in `packages/live_update_notification/doc/android-setup.md`).
 
 | Place and situation | Held by |
 | --- | --- |
@@ -324,7 +324,7 @@ in `packages/live_updates/doc/android-setup.md`).
 CI (`.github/workflows/ci.yaml`) runs these jobs on the stable Flutter in
 `.fvmrc`: `analyze-test`, `analyze-test-lowest`, `build-android`,
 `android-unit-test`, `build-ios` with Swift Package Manager (which also runs
-the Swift unit tests, and builds a new app that uses `live_updates_fcm` with
+the Swift unit tests, and builds a new app that uses `live_update_notification_fcm` with
 the versions in `pubspec.lock`) and with CocoaPods, and `build-ios-xcode-27`
 (both dependency managers in one job). The integration tests
 (`.github/workflows/integration.yaml`) run on an iOS simulator and Android

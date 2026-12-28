@@ -19,13 +19,16 @@
 import 'dart:io';
 
 const _readmes = [
-  'packages/live_updates/README.md',
-  'packages/live_updates_fcm/README.md',
-  'packages/live_updates_fcm/example/example.md',
+  'packages/live_update_notification/README.md',
+  'packages/live_update_notification_fcm/README.md',
+  'packages/live_update_notification_fcm/example/example.md',
 ];
 
 /// Every Markdown file in these directories is checked too.
-const _docDirs = ['packages/live_updates/doc', 'packages/live_updates_fcm/doc'];
+const _docDirs = [
+  'packages/live_update_notification/doc',
+  'packages/live_update_notification_fcm/doc',
+];
 
 List<String> _sources() => [
   ..._readmes,
@@ -49,9 +52,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:live_updates/live_updates.dart';
-import 'package:live_updates/testing.dart';
-import 'package:live_updates_fcm/live_updates_fcm.dart';
+import 'package:live_update_notification/live_update_notification.dart';
+import 'package:live_update_notification/testing.dart';
+import 'package:live_update_notification_fcm/live_update_notification_fcm.dart';
 ''';
 
 const _stubs = '''
@@ -59,8 +62,8 @@ const _stubs = '''
 // Names the README examples leave to the app.
 // ignore_for_file: type=lint
 import 'package:flutter/widgets.dart';
-import 'package:live_updates/live_updates.dart';
-import 'package:live_updates/testing.dart';
+import 'package:live_update_notification/live_update_notification.dart';
+import 'package:live_update_notification/testing.dart';
 
 final dynamic api = Object();
 final dynamic router = Object();

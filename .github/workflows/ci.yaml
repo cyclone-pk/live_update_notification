@@ -56,16 +56,16 @@ jobs:
           tool/ruby/check_checksums.sh "$BUNDLE_GEMFILE.lock"
           bundle install
       - run: bundle exec flutter test
-        working-directory: packages/live_updates
+        working-directory: packages/live_update_notification
       - run: flutter test
-        working-directory: packages/live_updates_fcm
+        working-directory: packages/live_update_notification_fcm
       # The recipes' content checks (example/test/recipes_test.dart).
       - run: flutter test
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
       - run: dart pub publish --dry-run
-        working-directory: packages/live_updates
+        working-directory: packages/live_update_notification
       - run: dart pub publish --dry-run
-        working-directory: packages/live_updates_fcm
+        working-directory: packages/live_update_notification_fcm
 
   # The lowest dependency versions that the pubspec constraints allow.
   analyze-test-lowest:
@@ -99,9 +99,9 @@ jobs:
           tool/ruby/check_checksums.sh "$BUNDLE_GEMFILE.lock"
           bundle install
       - run: bundle exec flutter test
-        working-directory: packages/live_updates
+        working-directory: packages/live_update_notification
       - run: flutter test
-        working-directory: packages/live_updates_fcm
+        working-directory: packages/live_update_notification_fcm
 
   build-android:
     needs: changes
@@ -124,12 +124,12 @@ jobs:
           flutter-version-file: .fvmrc
           cache: true
       - run: flutter build apk --debug
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
       # Shrunk by R8, which keeps the plugin's classes through @Keep (the
       # plugin has no consumer rules). The example signs it with the debug
       # key, so the build needs no secret.
       - run: flutter build apk --release
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
 
   android-unit-test:
     needs: changes
@@ -153,12 +153,63 @@ jobs:
           flutter-version-file: .fvmrc
           cache: true
       - run: flutter build apk --config-only
-        working-directory: packages/live_updates/example
-      - run: ./gradlew :live_updates:testDebugUnitTest
-        working-directory: packages/live_updates/example/android
+        working-directory: packages/live_update_notification/example
+      - run: ./gradlew :live_update_notification:testDebugUnitTest
+        working-directory: packages/live_update_notification/example/android
       # NewApi: APIs above minSdk 24 must sit behind a version check.
-      - run: ./gradlew :live_updates:lintDebug
-        working-directory: packages/live_updates/example/android
+      - run: ./gradlew :live_update_notification:lintDebug
+        working-directory: packages/live_update_notification/example/android
+
+  # What the README promises: a new app, two commands, and it builds. On the
+  # lowest supported and on the current Flutter.
+  new-app:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+        flutter: [.github/flutter-lowest.json, .fvmrc]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: ./.github/actions/setup-flutter
+        with:
+          flutter-version-file: ${{ matrix.flutter }}
+          cache: true
+      - name: Create an app and set it up
+        run: |
+          cd "$RUNNER_TEMP"
+          flutter create --platforms=android,ios --org com.example new_app
+          cd new_app
+          git init -q && git add -A
+          flutter pub add live_update_notification \
+            --path "$GITHUB_WORKSPACE/packages/live_update_notification"
+          dart run live_update_notification
+          cp "$GITHUB_WORKSPACE/.github/new_app_main.dart" lib/main.dart
+          # Running it again changes nothing.
+          git add -A
+          dart run live_update_notification
+          git diff --exit-code
+      - name: Build for Android
+        if: runner.os == 'Linux'
+        run: flutter build apk --debug
+        working-directory: ${{ runner.temp }}/new_app
+      - name: Build for iOS
+        if: runner.os == 'macOS'
+        working-directory: ${{ runner.temp }}/new_app
+        run: |
+          flutter build ios --simulator --debug
+          # The app contains the widget.
+          test -d build/ios/iphonesimulator/Runner.app/PlugIns/LiveUpdatesWidget.appex
 
   build-ios:
     needs: changes
@@ -218,12 +269,12 @@ jobs:
         if: env.IOS == 'true'
       - run: flutter build ios --simulator --debug
         if: env.IOS == 'true' && matrix.dependency-manager == 'swiftpm'
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
       # Swift tests of the plugin (RunnerTests): content-state decoding,
       # button press routing and URL checks.
       - name: Swift unit tests
         if: env.IOS == 'true' && matrix.dependency-manager == 'swiftpm'
-        working-directory: packages/live_updates/example/ios
+        working-directory: packages/live_update_notification/example/ios
         env:
           UDID: ${{ steps.sim.outputs.udid }}
         run: |
@@ -232,10 +283,10 @@ jobs:
             -destination "id=$UDID" \
             -only-testing:RunnerTests -parallel-testing-enabled NO
       # The example does not use Firebase, so only this step builds the iOS
-      # packages that live_updates_fcm brings to an app. Each of them says
+      # packages that live_update_notification_fcm brings to an app. Each of them says
       # which versions of the Firebase iOS SDK it takes, so versions in
       # pubspec.lock that do not fit together fail here.
-      - name: Build a new app with live_updates_fcm
+      - name: Build a new app with live_update_notification_fcm
         if: env.IOS == 'true' && matrix.dependency-manager == 'swiftpm'
         run: |
           app="$RUNNER_TEMP/fcm_app"
@@ -247,8 +298,8 @@ jobs:
           def dep(name):
               return f'  {name}:\n    path: {os.getcwd()}/packages/{name}\n'
           path = sys.argv[1]
-          text = open(path).read().replace('dependencies:\n', 'dependencies:\n' + dep('live_updates_fcm'), 1)
-          open(path, 'w').write(text + '\ndependency_overrides:\n' + dep('live_updates'))
+          text = open(path).read().replace('dependencies:\n', 'dependencies:\n' + dep('live_update_notification_fcm'), 1)
+          open(path, 'w').write(text + '\ndependency_overrides:\n' + dep('live_update_notification'))
           PY
           cd "$app"
           flutter build ios --simulator --debug
@@ -301,7 +352,7 @@ jobs:
       - run: xcodebuild -version
       - name: Build the example with Swift Package Manager
         run: flutter build ios --simulator --debug
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
       # A new app with Swift Package Manager turned off, so the plugins
       # are built with CocoaPods as such an app builds them. Runs after the
       # Swift Package Manager build, since the setting applies to every

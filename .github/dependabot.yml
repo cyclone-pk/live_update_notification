@@ -20,7 +20,7 @@ updates:
   # The package keeps the AGP and Kotlin versions of Flutter's plugin
   # template; apps build it with their own versions.
   - package-ecosystem: gradle
-    directory: /packages/live_updates/android
+    directory: /packages/live_update_notification/android
     schedule:
       interval: weekly
       day: thursday
@@ -35,7 +35,7 @@ updates:
 
   # The example keeps the same AGP; Gradle and its other plugins stay current.
   - package-ecosystem: gradle
-    directory: /packages/live_updates/example/android
+    directory: /packages/live_update_notification/example/android
     schedule:
       interval: weekly
       day: thursday

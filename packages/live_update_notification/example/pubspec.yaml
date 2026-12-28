@@ -1,0 +1,29 @@
+name: live_update_notification_example
+description: Demonstrates how to use the live_update_notification plugin.
+publish_to: none
+version: 1.0.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  live_update_notification: any
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  integration_test:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/parcel.png
+    - assets/courier.png
+  config:
+    enable-swift-package-manager: true

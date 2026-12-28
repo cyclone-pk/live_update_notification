@@ -1,0 +1,26 @@
+name: live_update_notification_fcm
+description: >-
+  Optional Firebase Cloud Messaging integration for live_update_notification: forwards
+  remote Live Update payloads and push tokens.
+version: 0.9.0
+homepage: https://github.com/cyclone-pk/live_update_notification
+repository: https://github.com/cyclone-pk/live_update_notification/tree/main/packages/live_update_notification_fcm
+issue_tracker: https://github.com/cyclone-pk/live_update_notification/issues
+topics: [live-activities, notifications, firebase, push-notifications]
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  firebase_messaging: ^17.1.0
+  flutter:
+    sdk: flutter
+  live_update_notification: ^0.9.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

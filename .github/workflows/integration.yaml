@@ -83,7 +83,7 @@ jobs:
       # simulator, and flutter test waits for it forever: stop such an
       # attempt and try again on a rebooted simulator (three attempts in all).
       - name: flutter test integration_test
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
         env:
           UDID: ${{ steps.sim.outputs.udid }}
         run: |
@@ -175,7 +175,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: flutter build apk --debug
-        working-directory: packages/live_updates/example
+        working-directory: packages/live_update_notification/example
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
@@ -189,7 +189,7 @@ jobs:
           # 37.0, which makes the emulator run without acceleration.
           pre-emulator-launch-script: |
             api=${{ matrix.api-level }}; sed -i -E "s/^target=android-0$/target=android-${api%%.*}/" "$ANDROID_AVD_HOME"/*.ini; cat "$ANDROID_AVD_HOME"/*.ini
-          working-directory: packages/live_updates/example
+          working-directory: packages/live_update_notification/example
           script: ./tool/integration_test_android.sh emulator-5554
       - name: Upload logs of failed attempts
         if: always()

@@ -1,7 +1,7 @@
 # Verifying remote updates
 
 This guide walks through checking push-driven live updates end to end with the
-example app and `packages/live_updates/tool/send_push.dart`.
+example app and `packages/live_update_notification/tool/send_push.dart`.
 
 The sender only needs the Dart SDK, `openssl` and `curl` (APNs requires HTTP/2,
 which `dart:io` does not support). Add `--dry-run` to any command to print the
@@ -11,10 +11,10 @@ request without sending it.
 
 | What | Where |
 | --- | --- |
-| Dart content to JSON (shared wire format) | `packages/live_updates/test/serialization_test.dart` |
-| Widget `LiveUpdatesAttributes` matches the plugin | `packages/live_updates/test/widget_template_test.dart` |
-| FCM message forwarding | `packages/live_updates_fcm/test/` |
-| Android `handleRemotePayload` start/update/end | `packages/live_updates/example/integration_test/` (run with `tool/integration_test_android.sh`) |
+| Dart content to JSON (shared wire format) | `packages/live_update_notification/test/serialization_test.dart` |
+| Widget `LiveUpdatesAttributes` matches the plugin | `packages/live_update_notification/test/widget_template_test.dart` |
+| FCM message forwarding | `packages/live_update_notification_fcm/test/` |
+| Android `handleRemotePayload` start/update/end | `packages/live_update_notification/example/integration_test/` (run with `tool/integration_test_android.sh`) |
 
 APNs and FCM delivery itself needs real credentials, so it is verified manually
 with the steps below.
@@ -24,7 +24,7 @@ with the steps below.
 ### Prerequisites
 
 - An Apple Developer account, the example's bundle id
-  (`com.t-tech-app.liveUpdatesExample`, change it to one you own) and an APNs
+  (`com.zakriakhan.liveUpdateNotificationExample`, change it to one you own) and an APNs
   auth key (`AuthKey_<KEYID>.p8`) with its Key ID and your Team ID.
 - The **Push Notifications** capability on the Runner target, and a signing
   team for both Runner and LiveUpdatesWidget.
@@ -36,15 +36,15 @@ with the steps below.
 ### Steps
 
 1. Run the example in debug (APNs sandbox) and turn on **Request push token**.
-2. The log shows `[live_updates] pushToStart token: <hex>` shortly after
+2. The log shows `[live_update_notification] pushToStart token: <hex>` shortly after
    launch (the example shows token values in debug builds only).
 3. Start an activity remotely:
 
    ```bash
-   cd packages/live_updates
+   cd packages/live_update_notification
    dart run tool/send_push.dart apns --sandbox \
      --team-id <TEAM_ID> --key-id <KEY_ID> --key AuthKey_<KEY_ID>.p8 \
-     --bundle-id com.t-tech-app.liveUpdatesExample \
+     --bundle-id com.zakriakhan.liveUpdateNotificationExample \
      --token <push-to-start token> --event start --activity-key order-1 \
      --alert-title "Order placed" \
      --content '{"title":"Order #1","body":"Preparing","progress":0.1,"route":"/orders/1"}'
@@ -55,7 +55,7 @@ with the steps below.
    the activity has no key).
 4. Back in the app, tap **Active** to see the remotely started activity, or
    start one with **Start**; the log shows
-   `[live_updates] activity token <key>: <hex>`.
+   `[live_update_notification] activity token <key>: <hex>`.
 5. Update and end it with the per-activity token:
 
    ```bash
@@ -77,7 +77,7 @@ with the steps below.
      --event update --content '{"title":"Order #1","body":"On the way","timerEnd":'"$ETA"'}'
    ```
 
-6. Tap the activity: the app opens and logs `[live_updates] tap: order-1 /orders/1`
+6. Tap the activity: the app opens and logs `[live_update_notification] tap: order-1 /orders/1`
    (the key, or the id when there is none, then the route).
 
 Tap handling alone can be checked on a simulator without APNs. Start a live
@@ -85,7 +85,7 @@ update in the example, tap **Active** to log its id, and open the URL the
 widget sends for a tap:
 
 ```bash
-xcrun simctl openurl booted "liveupdates-com.t-tech-app.liveUpdatesExample://tap?activity=<id>"
+xcrun simctl openurl booted "liveupdates-com.zakriakhan.liveUpdateNotificationExample://tap?activity=<id>"
 ```
 
 The plugin delivers a tap only for an activity that is shown, with that
@@ -109,7 +109,7 @@ Notifications). It cannot be enabled from Xcode.
    ```bash
    dart run tool/send_push.dart apns-channel --action create --sandbox \
      --team-id <TEAM_ID> --key-id <KEY_ID> --key AuthKey_<KEY_ID>.p8 \
-     --bundle-id com.t-tech-app.liveUpdatesExample
+     --bundle-id com.zakriakhan.liveUpdateNotificationExample
    ```
 
    Add `--store-latest` to keep the latest message for up to 8 hours (for
@@ -134,9 +134,9 @@ Notifications). It cannot be enabled from Xcode.
 ### Prerequisites
 
 - A Firebase project with an Android app for the example's application id
-  (`com.t_tech_app.live_updates_example`).
+  (`com.zakriakhan.live_update_notification_example`).
 - In the example: `flutterfire configure` (or add `google-services.json`), add
-  `firebase_core`, `firebase_messaging` and `live_updates_fcm`, then:
+  `firebase_core`, `firebase_messaging` and `live_update_notification_fcm`, then:
 
   ```dart
   @pragma('vm:entry-point')
@@ -167,7 +167,7 @@ Notifications). It cannot be enabled from Xcode.
 2. Start, update and end:
 
    ```bash
-   cd packages/live_updates
+   cd packages/live_update_notification
    dart run tool/send_push.dart fcm --service-account sa.json --fid <installation ID> \
      --event start --id order-1 \
      --content '{"title":"Order #1","body":"Preparing","progress":0.1,"route":"/orders/1"}'

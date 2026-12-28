@@ -1,5 +1,5 @@
 # Gems for the tests of the iOS create script
-# (packages/live_updates/test/add_target_test.dart). CI installs the
+# (packages/live_update_notification/test/add_target_test.dart). CI installs the
 # versions in Gemfile.lock and checks them against its checksums.
 source "https://rubygems.org"
 
