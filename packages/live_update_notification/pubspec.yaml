@@ -29,7 +29,7 @@ dependencies:
     sdk: flutter
   jni: ^1.2.1
   meta: ^1.16.0
-  objective_c: ^9.4.1
+  objective_c: ^9.5.0
 
 dev_dependencies:
   flutter_test:

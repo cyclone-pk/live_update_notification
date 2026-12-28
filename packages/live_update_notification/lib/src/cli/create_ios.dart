@@ -302,7 +302,7 @@ bool _ensureXcodeprojGem({required bool install}) {
         '--no-document',
         'xcodeproj',
         '--version',
-        '~> 1.27',
+        '1.28.1',
       ]);
       stdout.write(gem.stdout);
       stderr.write(gem.stderr);

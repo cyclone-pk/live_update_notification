@@ -199,6 +199,7 @@ jobs:
           git add -A
           dart run live_update_notification
           git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
       - name: Build for Android
         if: runner.os == 'Linux'
         run: flutter build apk --debug

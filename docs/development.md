@@ -207,7 +207,7 @@ cd packages/live_update_notification/example && fvm flutter test integration_tes
   plugin itself supports iOS 15.0 and reports Live Activities as
   unsupported below 16.2.
 - FFIgen stays on version 21 (`ffigen: ^21.0.0`) and `objective_c` is allowed
-  from 9.4.1. The bindings of later FFIgen versions need `objective_c` 9.6,
+  from 9.5.0. The bindings of later FFIgen versions need `objective_c` 9.6,
   which cannot be installed with the lowest supported Flutter.
 - The Android unit tests run on JDK 21, which Robolectric needs for the
   Android 16 and later sandboxes.
