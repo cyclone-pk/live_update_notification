@@ -30,16 +30,25 @@ public final class LiveUpdatesPlugin
 
   @Override
   public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
-    engineId = binding.getEngineId();
+    engineId = engineId(binding);
     LiveUpdatesBridge.engineAttached(
         binding.getApplicationContext(),
-        binding.getEngineId(),
+        engineId,
         LiveUpdatesBackgroundRunner.registeringPlugins);
   }
 
   @Override
   public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
-    LiveUpdatesBridge.engineDetached(binding.getEngineId());
+    LiveUpdatesBridge.engineDetached(engineId(binding));
+  }
+
+  /**
+   * The engine's id, {@code PlatformDispatcher.instance.engineId} in Dart. {@code
+   * FlutterPluginBinding.getEngineId()} does the same, but only from Flutter 3.50 on.
+   */
+  @SuppressWarnings("deprecation")
+  private static long engineId(@NonNull FlutterPluginBinding binding) {
+    return binding.getFlutterEngine().getEngineId();
   }
 
   @Override

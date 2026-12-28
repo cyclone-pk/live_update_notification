@@ -56,8 +56,9 @@ public final class LiveUpdatesBackgroundRunner: NSObject {
     // knows it as the background handler's engine, and drops what its
     // isolate registered when it goes away.
     if let registrar = engine.registrar(forPlugin: "LiveUpdatesBackgroundEngine") {
-      registrar.publish(LiveUpdatesEngineWatcher(engineId: registrar.engineIdentifier))
-      LiveUpdatesBridge.engineAttached(registrar.engineIdentifier, background: true)
+      let engineId = LiveUpdatesEngine.id(of: registrar)
+      registrar.publish(LiveUpdatesEngineWatcher(engineId: engineId))
+      LiveUpdatesBridge.engineAttached(engineId, background: true)
     }
     self.engine = engine
     let work = DispatchWorkItem { stop(run: run, timedOut: true) }

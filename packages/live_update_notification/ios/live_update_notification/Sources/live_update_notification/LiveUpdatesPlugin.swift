@@ -33,11 +33,12 @@ public class LiveUpdatesPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDe
     live_update_notification_objc_link()
     // Every engine: tell the bridge when it goes away, so the handlers of its
     // dead isolate are dropped.
-    registrar.publish(LiveUpdatesEngineWatcher(engineId: registrar.engineIdentifier))
+    let engineId = LiveUpdatesEngine.id(of: registrar)
+    registrar.publish(LiveUpdatesEngineWatcher(engineId: engineId))
     // Watch activities from now on, before Dart runs, so starts, tokens,
     // taps and presses during the launch are kept for the app.
     LiveUpdatesBridge.engineAttached(
-      registrar.engineIdentifier, background: LiveUpdatesBackgroundRunner.registeringPlugins)
+      engineId, background: LiveUpdatesBackgroundRunner.registeringPlugins)
     // Background engines register plugins again; the URL handling delegate
     // is process-wide, so it is added only once, by an app engine (a
     // headless engine never receives scene callbacks).
@@ -91,5 +92,27 @@ final class LiveUpdatesEngineWatcher: NSObject, FlutterPlugin {
 
   func detachFromEngine(for registrar: FlutterPluginRegistrar) {
     LiveUpdatesBridge.engineDetached(engineId)
+  }
+}
+
+/// The id of a Flutter engine, `PlatformDispatcher.instance.engineId` in Dart.
+enum LiveUpdatesEngine {
+  /// `FlutterPluginRegistrar.engineIdentifier`, which is new in Flutter 3.50.
+  /// It is read by name so that the plugin also compiles with Flutter 3.41 to
+  /// 3.47, where only the engine behind the registrar has it. 0 when neither
+  /// does, the id Dart uses when it knows none.
+  static func id(of registrar: FlutterPluginRegistrar) -> Int64 {
+    let name = "engineIdentifier"
+    func has(_ object: NSObject, _ key: String) -> Bool {
+      object.responds(to: NSSelectorFromString(key))
+    }
+    guard let registrar = registrar as? NSObject else { return 0 }
+    if has(registrar, name) {
+      return (registrar.value(forKey: name) as? NSNumber)?.int64Value ?? 0
+    }
+    guard has(registrar, "flutterEngine"),
+      let engine = registrar.value(forKey: "flutterEngine") as? NSObject, has(engine, name)
+    else { return 0 }
+    return (engine.value(forKey: name) as? NSNumber)?.int64Value ?? 0
   }
 }
