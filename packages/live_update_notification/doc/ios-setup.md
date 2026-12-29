@@ -17,7 +17,8 @@ The [README](../README.md#getting-started) has the short version.
    it for your user (`gem install --user-install xcodeproj`) if it is missing.
 
    - **Deployment target:** only the widget extension needs iOS 16.2; the
-     app can target iOS 15.0 or later.
+     app can target iOS 15.0 or later. An app that targets less is raised to
+     15.0, in `Runner.xcodeproj` and in a `platform :ios` line of the Podfile.
    - **Flavors:** every build configuration (for example `Debug-dev`,
      `Release-prod`) gets a widget bundle id and an App Group derived from
      its app bundle id (`LIVE_UPDATES_APP_GROUP` build setting). If the bundle

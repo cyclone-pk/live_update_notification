@@ -6,7 +6,8 @@ Teruaki Kinoshita. To move from it, see
 
 - **One command sets up everything:** `dart run live_update_notification`. It
   signs the iOS widget with the app's team, so nothing is left to do in Xcode,
-  and installs the `xcodeproj` gem when it is missing.
+  raises an app that targets less than iOS 15.0, and installs the `xcodeproj`
+  gem when it is missing.
 - `--push` adds the push capability, `--team` sets the signing team, and
   `--status-icon` adds an Android status bar icon.
 - **Behavior change:** without an icon of your own, Android shows the monochrome

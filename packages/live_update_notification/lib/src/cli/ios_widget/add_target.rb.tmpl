@@ -361,6 +361,44 @@ def configure_push(project, runner, ios_dir)
   group.new_reference(file) if group.files.none? { |f| f.path == file }
 end
 
+# The plugin needs iOS 15.0, and new apps of older Flutter versions target
+# iOS 13.0, which fails to build. Raises lower versions of the app and the
+# project, and of a `platform :ios` line in the Podfile. Higher versions and
+# values that are not a plain version are kept.
+MINIMUM_IOS = '15.0'
+
+def below_minimum?(version)
+  Gem::Version.correct?(version.to_s) && !version.to_s.empty? &&
+    Gem::Version.new(version.to_s) < Gem::Version.new(MINIMUM_IOS)
+end
+
+def ensure_app_deployment_target(project, runner, ios_dir)
+  key = 'IPHONEOS_DEPLOYMENT_TARGET'
+  raised = []
+  (project.build_configurations.to_a + runner.build_configurations.to_a).each do |config|
+    value = config.build_settings[key]
+    next unless below_minimum?(value)
+    raised << value.to_s
+    config.build_settings[key] = MINIMUM_IOS
+  end
+  podfile = File.join(ios_dir, 'Podfile')
+  if File.file?(podfile)
+    text = File.binread(podfile)
+    changed = text.gsub(/^([ \t]*platform[ \t(]+:ios[ \t]*,[ \t]*)(['"])([\d.]+)\2/n) do |line|
+      before, quote, version = $1, $2, $3
+      next line unless below_minimum?(version)
+      raised << version
+      "#{before}#{quote}#{MINIMUM_IOS}#{quote}"
+    end
+    File.binwrite(podfile, changed) if changed != text
+  end
+  return if raised.empty?
+  puts "Raised the minimum iOS version of the app from #{raised.uniq.join(', ')} to " \
+       "#{MINIMUM_IOS}, which live_update_notification needs."
+end
+
+ensure_app_deployment_target(project, runner, ios_dir)
+
 if (existing = project.targets.find { |t| t.name == name })
   configure_team(runner, existing, team)
   configure_push(project, runner, ios_dir) if push == 'push'

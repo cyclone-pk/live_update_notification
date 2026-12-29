@@ -468,4 +468,83 @@ p.save
     addTarget('LiveUpdatesWidget', example, push: true);
     expect(entitlements.readAsStringSync(), own);
   }, skip: skip);
+
+  group('the minimum iOS version', () {
+    /// Sets the version of the project and of Runner ('' removes it).
+    void setVersions(String projectVersion, String runnerVersion) {
+      final result = ruby(
+        '''
+require 'xcodeproj'
+p = Xcodeproj::Project.open(ARGV[0])
+runner = p.targets.find { |t| t.name == 'Runner' }
+[[p, ARGV[1]], [runner, ARGV[2]]].each do |owner, version|
+  owner.build_configurations.each do |c|
+    c.build_settings.delete('IPHONEOS_DEPLOYMENT_TARGET')
+    c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = version unless version.empty?
+  end
+end
+p.save
+''',
+        [project, projectVersion, runnerVersion],
+      );
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+    }
+
+    List<Object?> versions() {
+      final result = ruby(
+        '''
+require 'xcodeproj'
+require 'json'
+p = Xcodeproj::Project.open(ARGV[0])
+runner = p.targets.find { |t| t.name == 'Runner' }
+puts JSON.generate([p, runner].map { |o|
+  o.build_configurations.map { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] }.uniq
+}.flatten)
+''',
+        [project],
+      );
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      return jsonDecode(result.stdout as String) as List;
+    }
+
+    ProcessResult run() {
+      final result = addTarget(
+        'LiveUpdatesWidget',
+        '${root.path}/ios/LiveUpdatesWidget',
+      );
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      return result;
+    }
+
+    File podfile(String text) =>
+        File('${root.path}/ios/Podfile')..writeAsStringSync(text);
+
+    test('below 15.0 is raised once, also in the Podfile', () {
+      setVersions('13.0', '12.0');
+      final pods = podfile("platform :ios, '13.0'\ntarget 'Runner' do\nend\n");
+      expect(
+        run().stdout,
+        contains('Raised the minimum iOS version of the app from 13.0, 12.0'),
+      );
+      expect(versions(), ['15.0', '15.0']);
+      expect(
+        pods.readAsStringSync(),
+        "platform :ios, '15.0'\ntarget 'Runner' do\nend\n",
+      );
+      expect(run().stdout, isNot(contains('Raised')));
+      expect(
+        settings('LiveUpdatesWidget')['Debug'],
+        containsPair('IPHONEOS_DEPLOYMENT_TARGET', '16.2'),
+      );
+    }, skip: skip);
+
+    test('higher, inherited and commented versions are kept', () {
+      setVersions('17.0', '');
+      const text = "# platform :ios, '13.0'\nplatform :ios, '16.4'\n";
+      final pods = podfile(text);
+      expect(run().stdout, isNot(contains('Raised')));
+      expect(versions(), ['17.0', null]);
+      expect(pods.readAsStringSync(), text);
+    }, skip: skip);
+  });
 }

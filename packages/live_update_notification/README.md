@@ -94,7 +94,7 @@ that are yours to edit are kept.
 | | What the command does | Left for you |
 | --- | --- | --- |
 | **Android** | Nothing is needed. The status bar icon comes from the monochrome layer of your app icon, or is a neutral icon of the package. | – |
-| **iOS** (on a Mac) | Adds the SwiftUI widget extension, `Info.plist` keys, URL scheme and App Group, and signs the extension with your app's team. Installs the `xcodeproj` Ruby gem for your user if it is missing. | – |
+| **iOS** (on a Mac) | Raises the app to iOS 15.0 if it targets less, adds the SwiftUI widget extension, `Info.plist` keys, URL scheme and App Group, and signs the extension with your app's team. Installs the `xcodeproj` Ruby gem for your user if it is missing. | – |
 
 An Android-only app needs no command at all. An iOS widget has to be a target of
 your own Xcode project, and pub cannot change an app when a package is added,
